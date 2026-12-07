@@ -1,0 +1,9 @@
+.DS_Store
+*.o
+*.obj
+*.o64
+/tmp/
+*.wav
+*.bin
+# keep piano.exe for Windows users; ignore Mac local binary if desired:
+# piano
