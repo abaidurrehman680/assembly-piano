@@ -37,14 +37,16 @@ Use `8086/piano.asm` inside EMU8086 — that is separate from the Windows app.
 
 ## How to play
 
+Classic layout: **base** = white keys, **upar** = black keys (row above).
+
 | Keys | Notes |
 |------|--------|
-| `z x c v b n m` | C3–B3 white |
-| `q w e r t y u` | C4–B4 white |
-| `i o p [ ]` | C5–G5 white |
-| `s d` `g h j` | black keys (low) |
-| `2 3` `5 6 7` | black keys (mid) |
-| `9 0` `=` | black keys (high) |
+| `z x c v b n m` | C3–B3 white (base) |
+| `a s d f g h j` | C4–B4 white (base) |
+| `k i o [ ]` | C5–G5 white (base) |
+| `2 3` `5 6 7` | black keys low (upar) |
+| `w e` `t y u` | black keys mid (upar) |
+| `9 0` `=` | black keys high (upar) |
 | **Space** | sustain pedal |
 | **ESC** | quit |
 

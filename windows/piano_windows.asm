@@ -7,8 +7,9 @@
 ;    gcc -o piano.exe piano_windows.obj -lwinmm
 ;  Or double-click build.bat
 ;
-;  White: z x c v b n m   q w e r t y u   i o p [ ]
-;  Black:  s d  g h j      2 3  5 6 7      9 0  =
+;  Classic layout — base (white) + upar (black):
+;    Black:  w e   t y u      2 3   5 6 7      9 0  =
+;    White: a s d f g h j   z x c v b n m   i o p [ ]
 ;  Space = pedal   ESC = quit
 ; ============================================================
 
@@ -106,7 +107,7 @@ init_console:
     lea rdx, [rel conmode]
     call GetConsoleMode
     mov edx, [rel conmode]
-    or edx, 5
+    or edx, 5                    ; PROCESSED | VIRTUAL_TERMINAL
     mov rcx, [rel hout]
     call SetConsoleMode
     lea rcx, [rel con_title]
@@ -795,11 +796,14 @@ wfx:
     dd 96000
     dw 2, 16, 0
 
-; VK codes for 32 notes
+; VK codes for 32 notes — base white + upar black (classic)
+; C3..B3: z 2 x 3 c v 5 b 6 n 7 m
+; C4..B4: a w s e d f t g y h u j
+; C5..G5: k 9 i 0 o [ = ]
 kc:
-    db 0x5A,0x53,0x58,0x44,0x43,0x56,0x47,0x42,0x48,0x4E,0x4A,0x4D
-    db 0x51,0x32,0x57,0x33,0x45,0x52,0x35,0x54,0x36,0x59,0x37,0x55
-    db 0x49,0x39,0x4F,0x30,0x50,0xDB,0xBB,0xDD
+    db 0x5A,0x32,0x58,0x33,0x43,0x56,0x35,0x42,0x36,0x4E,0x37,0x4D
+    db 0x41,0x57,0x53,0x45,0x44,0x46,0x54,0x47,0x59,0x48,0x55,0x4A
+    db 0x4B,0x39,0x49,0x30,0x4F,0xDB,0xBB,0xDD
 kn:
     db 0,1,2,3,4,5,6,7,8,9,10,11
     db 12,13,14,15,16,17,18,19,20,21,22,23
@@ -818,8 +822,8 @@ ui:
     db '  ==========  ASSEMBLY PIANO (Windows)  ==========',13,10
     db '  Hold keys to play. Space=pedal  ESC=quit',13,10
     db 13,10
-    db '      s d   g h j     2 3   5 6 7     9 0  =',13,10
-    db '    z x c v b n m   q w e r t y u   i o p [ ]',13,10
+    db '      2 3   5 6 7     w e   t y u     9 0  =',13,10
+    db '    z x c v b n m   a s d f g h j   k i o [ ]',13,10
     db 13,10,0
 play_lbl:
     db '  Playing:',0
@@ -832,7 +836,8 @@ ped_off:
 meter_lbl:
     db '  Level ',0
 help:
-    db 13,10,'  White z..m q..u i..]   Black s d g h j 2 3 5 6 7 9 0 =',13,10,0
+    db 13,10,'  White (base): z..m  a..j  k i o [ ]',13,10
+    db '  Black (upar): 2 3 5 6 7   w e t y u   9 0 =',13,10,0
 msg_fail:
     db 'Audio failed. Check Windows sound.',13,10,0
 msg_bye:
