@@ -19,9 +19,23 @@ If keys don't light while held, allow **Accessibility** for Terminal / Cursor in
 
 ## Windows — play (real sound)
 
-Copy the whole `windows` folder to a Windows PC and double-click **Play Piano.bat**.
+### Terminal piano (recommended)
 
-Already includes `piano.exe` (64-bit, waveOut sound).
+Keys in a console window — soft sine tones, no EMU8086 needed:
+
+```bat
+cd windows
+gcc -O2 -o terminal_piano.exe terminal_piano.c -lwinmm
+terminal_piano.exe
+```
+
+Or double-click **Play Terminal Piano.bat**.
+
+Keys: `A S D F G H J K` (white), `W E T Y U` (black), `Z…M` lower, `ESC` quit.
+
+### Assembly piano (`piano.exe`)
+
+Double-click **Play Piano.bat** (uses classic conhost window).
 
 Rebuild (optional, needs NASM + MinGW):
 
@@ -33,7 +47,19 @@ Play Piano.bat
 
 ## EMU8086 lab (8086 only)
 
-Use `8086/piano.asm` inside EMU8086 — that is separate from the Windows app.
+Real pitched notes via **Virtual Speaker** (not the old click-beep).
+
+1. Build once (already done if `C:\EMU8086\DEVICES\Speaker.exe` exists):
+
+```bat
+gcc -O2 -o C:\EMU8086\DEVICES\Speaker.exe 8086\Speaker.c
+```
+
+2. In EMU8086: **Open** → `8086\piano.asm` → **Emulate** → **Run**
+3. A **Virtual Speaker** console should open (from `#start=Speaker.exe#`). Keep it open.
+4. If it does not auto-start: **Virtual Devices → Speaker**
+
+Keys: `A S D F G H J K` (white), `W E T Y U` (black), `P` demo, `ESC` quit.
 
 ## How to play
 

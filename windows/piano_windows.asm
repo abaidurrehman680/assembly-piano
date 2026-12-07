@@ -175,17 +175,43 @@ audio_open:
     ret
 
 audio_close:
+    push rbx
+    push rsi
     sub rsp, 40
     mov rcx, [rel hwo]
     test rcx, rcx
     jz .d
     call waveOutReset
+    ; unprepare all headers before close (avoids WINMM AV)
+    xor ebx, ebx
+.u:
+    cmp ebx, 4
+    jge .c
+    lea rsi, [rel hdrs]
+    mov eax, ebx
+    imul eax, eax, 48
+    add rsi, rax
+    test dword [rsi+24], 2           ; PREPARED?
+    jz .un
+    mov rcx, [rel hwo]
+    mov rdx, rsi
+    mov r8d, 48
+    call waveOutUnprepareHeader
+.un:
+    inc ebx
+    jmp .u
+.c:
     mov rcx, [rel hwo]
     call waveOutClose
+    mov qword [rel hwo], 0
 .d:
     add rsp, 40
+    pop rsi
+    pop rbx
     ret
 
+; Safer pump: prepare once, then only refill+Write when DONE.
+; Repeated Unprepare/Prepare was crashing in WINMM.dll on Win11.
 pump:
     push rbx
     push rsi
@@ -200,20 +226,23 @@ pump:
     add rsi, rax
     test dword [rsi+24], 1           ; DONE?
     jz .n
+    ; ensure prepared (first time only)
     test dword [rsi+24], 2           ; PREPARED?
-    jz .fill
-    mov rcx, [rel hwo]
-    mov rdx, rsi
-    mov r8d, 48
-    call waveOutUnprepareHeader
-.fill:
-    mov rcx, [rsi]
-    mov edx, 512
-    call fill_buffer
+    jnz .filled
+    mov dword [rsi+8], 1024          ; dwBufferLength
+    mov dword [rsi+12], 0
+    mov dword [rsi+28], 0
     mov rcx, [rel hwo]
     mov rdx, rsi
     mov r8d, 48
     call waveOutPrepareHeader
+    test eax, eax
+    jnz .n
+.filled:
+    mov rcx, [rsi]
+    mov edx, 512
+    call fill_buffer
+    mov dword [rsi+8], 1024
     mov rcx, [rel hwo]
     mov rdx, rsi
     mov r8d, 48
@@ -368,6 +397,9 @@ mix_sample:
     push rbx
     push rsi
     sub rsp, 40
+    ; Windows x64: xmm6/xmm7 are non-volatile
+    movups [rsp], xmm6
+    movups [rsp+16], xmm7
     pxor xmm5, xmm5
     xor ebx, ebx
 .mv:
@@ -479,6 +511,8 @@ mix_sample:
     jbe .nm
     movss [rel meter], xmm1
 .nm:
+    movups xmm6, [rsp]
+    movups xmm7, [rsp+16]
     add rsp, 40
     pop rsi
     pop rbx
